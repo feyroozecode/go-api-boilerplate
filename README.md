@@ -8,7 +8,7 @@ A clean, beginner-friendly, and reusable Go REST API boilerplate built with Gin,
 - **PostgreSQL & GORM**: Developer-friendly ORM with auto-migrations.
 - **JWT Authentication**: Secure endpoints with Bearer tokens.
 - **User CRUD & Todo CRUD**: Ready-to-use business logic with relationship examples.
-- **Docker Ready**: Easy database setup using Docker Compose.
+- **Flexible Database Setup**: Works with local PostgreSQL or Docker Compose.
 
 ## Folder Structure
 ```text
@@ -30,16 +30,54 @@ go-api-boilerplate/
 
 ## Installation & Setup
 
-1. **Clone the repository and enter the directory.**
+### Option 1: No Docker (Local PostgreSQL)
+
+If you have PostgreSQL installed locally, skip Docker and follow these steps:
+
+1. **Clone the repository**
+   ```bash
+   git clone <repo-url>
+   cd api-boilerplate
+   ```
+
+2. **Create the database**
+   ```bash
+   createdb boilerplate_db
+   # or via psql:
+   # psql -U postgres -c "CREATE DATABASE boilerplate_db;"
+   ```
+
+3. **Environment Variables**
+   ```bash
+   cp .env.example .env
+   # Update DB_HOST=localhost if needed
+   ```
+
+4. **Install Dependencies**
+   ```bash
+   go mod download
+   ```
+
+5. **Run the API**
+   ```bash
+   go run cmd/api/main.go
+   ```
+   The API will start on `http://localhost:8080`.
+
+### Option 2: With Docker
+
+1. **Clone the repository**
+   ```bash
+   git clone <repo-url>
+   cd api-boilerplate
+   ```
 
 2. **Start the PostgreSQL Database**
-   Make sure you have Docker installed.
    ```bash
    docker-compose up -d
    ```
 
 3. **Environment Variables**
-   Create a `.env` file based on the example:
    ```bash
    cp .env.example .env
    ```
@@ -54,6 +92,20 @@ go-api-boilerplate/
    go run cmd/api/main.go
    ```
    The API will start on `http://localhost:8080`.
+
+## API Documentation (Swagger)
+
+This boilerplate includes automatically generated API documentation using Swagger.
+
+1. Ensure the server is running (`go run cmd/api/main.go`).
+2. Open your browser and navigate to:
+   ```
+   http://localhost:8080/swagger/index.html
+   ```
+3. To regenerate the documentation after modifying the code, run:
+   ```bash
+   swag init -g cmd/api/main.go
+   ```
 
 ## API Endpoints
 

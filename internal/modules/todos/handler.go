@@ -19,7 +19,19 @@ func NewHandler(db *gorm.DB) *Handler {
 	return &Handler{db: db}
 }
 
-// CreateTodo creates a new todo for the authenticated user
+// CreateTodo godoc
+// @Summary      Create a new todo
+// @Description  Creates a new todo linked to the authenticated user
+// @Tags         Todos
+// @Accept       json
+// @Produce      json
+// @Security     Bearer
+// @Param        request  body      CreateTodoRequest  true  "Todo details"
+// @Success      201      {object}  utils.APIResponse
+// @Failure      400      {object}  utils.APIResponse
+// @Failure      401      {object}  utils.APIResponse
+// @Failure      500      {object}  utils.APIResponse
+// @Router       /api/v1/todos [post]
 func (h *Handler) CreateTodo(c *gin.Context) {
 	userID, _ := c.Get("user_id")
 
@@ -44,12 +56,22 @@ func (h *Handler) CreateTodo(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusCreated, "Todo created successfully", todo)
 }
 
-// GetTodos returns all todos for the authenticated user
+// GetTodos godoc
+// @Summary      Get all todos
+// @Description  Returns a list of all todos for the authenticated user
+// @Tags         Todos
+// @Produce      json
+// @Security     Bearer
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/todos [get]
 func (h *Handler) GetTodos(c *gin.Context) {
 	userID, _ := c.Get("user_id")
 
 	var todos []models.Todo
-	if err := h.db.Where("user_id = ?", userID).Find(&todos).Error; err != nil {
+	if err := h.db.Where("user_id = ?", userID).Find(&todos).Error; 
+	err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch todos", err.Error())
 		return
 	}
@@ -57,7 +79,17 @@ func (h *Handler) GetTodos(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "Todos fetched successfully", todos)
 }
 
-// GetTodo returns a specific todo, ensuring it belongs to the authenticated user
+// GetTodo godoc
+// @Summary      Get a specific todo
+// @Description  Returns a specific todo by ID for the authenticated user
+// @Tags         Todos
+// @Produce      json
+// @Security     Bearer
+// @Param        id   path      int  true  "Todo ID"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Router       /api/v1/todos/{id} [get]
 func (h *Handler) GetTodo(c *gin.Context) {
 	userID, _ := c.Get("user_id")
 	id := c.Param("id")
@@ -71,7 +103,21 @@ func (h *Handler) GetTodo(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "Todo fetched successfully", todo)
 }
 
-// UpdateTodo updates an existing todo
+// UpdateTodo godoc
+// @Summary      Update a todo
+// @Description  Updates a specific todo by ID for the authenticated user
+// @Tags         Todos
+// @Accept       json
+// @Produce      json
+// @Security     Bearer
+// @Param        id       path      int                true  "Todo ID"
+// @Param        request  body      UpdateTodoRequest  true  "Updated details"
+// @Success      200      {object}  utils.APIResponse
+// @Failure      400      {object}  utils.APIResponse
+// @Failure      401      {object}  utils.APIResponse
+// @Failure      404      {object}  utils.APIResponse
+// @Failure      500      {object}  utils.APIResponse
+// @Router       /api/v1/todos/{id} [put]
 func (h *Handler) UpdateTodo(c *gin.Context) {
 	userID, _ := c.Get("user_id")
 	id := c.Param("id")
@@ -102,7 +148,18 @@ func (h *Handler) UpdateTodo(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "Todo updated successfully", todo)
 }
 
-// DeleteTodo deletes an existing todo
+// DeleteTodo godoc
+// @Summary      Delete a todo
+// @Description  Deletes a specific todo by ID for the authenticated user
+// @Tags         Todos
+// @Produce      json
+// @Security     Bearer
+// @Param        id   path      int  true  "Todo ID"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/todos/{id} [delete]
 func (h *Handler) DeleteTodo(c *gin.Context) {
 	userID, _ := c.Get("user_id")
 	id := c.Param("id")

@@ -55,3 +55,9 @@ We use a standard, domain-driven structure:
     *   Create `internal/modules/categories/`.
     *   Add `handler.go`, `dto.go`, and `routes.go`.
     *   Register it in `internal/router/router.go`.
+
+## Step 9: API Documentation with Swagger
+*   This project uses `swaggo/swag` to automatically generate API documentation.
+*   Look at the comments above the handler functions (e.g., in `internal/modules/auth/handler.go`). These are declarative annotations.
+*   The `swag init` command reads these comments and builds a `docs/` folder containing a JSON representation of our API.
+*   The `swaggo/gin-swagger` middleware reads this JSON and hosts a beautiful web interface at `/swagger/index.html` where you can test the endpoints directly!

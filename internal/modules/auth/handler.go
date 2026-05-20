@@ -21,7 +21,18 @@ func NewHandler(db *gorm.DB, cfg *config.Config) *Handler {
 	return &Handler{db: db, cfg: cfg}
 }
 
-// Register registers a new user
+// Register godoc
+// @Summary      Register a new user
+// @Description  Creates a new user account with name, email, and password
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        request body RegisterRequest true "Registration details"
+// @Success      201  {object}  utils.APIResponse
+// @Failure      400  {object}  utils.APIResponse
+// @Failure      409  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/auth/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	var req RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -61,7 +72,18 @@ func (h *Handler) Register(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusCreated, "User registered successfully", user)
 }
 
-// Login authenticates a user and returns a JWT token
+// Login godoc
+// @Summary      Login a user
+// @Description  Authenticates a user and returns a JWT token
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        request body LoginRequest true "Login credentials"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      400  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
 	var req LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -92,7 +114,16 @@ func (h *Handler) Login(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "Login successful", AuthResponse{Token: token})
 }
 
-// Me returns the currently authenticated user
+// Me godoc
+// @Summary      Get current user
+// @Description  Returns the currently authenticated user's details
+// @Tags         Auth
+// @Produce      json
+// @Security     Bearer
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Router       /api/v1/auth/me [get]
 func (h *Handler) Me(c *gin.Context) {
 	// The userID is set by the auth middleware
 	userID, exists := c.Get("user_id")

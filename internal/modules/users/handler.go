@@ -19,10 +19,20 @@ func NewHandler(db *gorm.DB) *Handler {
 	return &Handler{db: db}
 }
 
-// GetUsers returns a list of all users
+// GetUsers godoc
+// @Summary      Get all users
+// @Description  Returns a list of all registered users
+// @Tags         Users
+// @Produce      json
+// @Security     Bearer
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/users [get]
 func (h *Handler) GetUsers(c *gin.Context) {
 	var users []models.User
-	if err := h.db.Find(&users).Error; err != nil {
+	if err := h.db.Find(&users).Error; 
+	err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch users", err.Error())
 		return
 	}
@@ -30,12 +40,23 @@ func (h *Handler) GetUsers(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "Users fetched successfully", users)
 }
 
-// GetUser returns a specific user by ID
+// GetUser godoc
+// @Summary      Get a user by ID
+// @Description  Returns a specific user based on their ID
+// @Tags         Users
+// @Produce      json
+// @Security     Bearer
+// @Param        id   path      int  true  "User ID"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Router       /api/v1/users/{id} [get]
 func (h *Handler) GetUser(c *gin.Context) {
 	id := c.Param("id")
 
 	var user models.User
-	if err := h.db.First(&user, id).Error; err != nil {
+	if err := h.db.First(&user, id).Error; 
+	err != nil {
 		utils.ErrorResponse(c, http.StatusNotFound, "User not found", err.Error())
 		return
 	}
@@ -43,7 +64,21 @@ func (h *Handler) GetUser(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "User fetched successfully", user)
 }
 
-// UpdateUser updates a user's details
+// UpdateUser godoc
+// @Summary      Update a user
+// @Description  Updates a specific user's details
+// @Tags         Users
+// @Accept       json
+// @Produce      json
+// @Security     Bearer
+// @Param        id       path      int                true  "User ID"
+// @Param        request  body      UpdateUserRequest  true  "Updated details"
+// @Success      200      {object}  utils.APIResponse
+// @Failure      400      {object}  utils.APIResponse
+// @Failure      401      {object}  utils.APIResponse
+// @Failure      404      {object}  utils.APIResponse
+// @Failure      500      {object}  utils.APIResponse
+// @Router       /api/v1/users/{id} [put]
 func (h *Handler) UpdateUser(c *gin.Context) {
 	id := c.Param("id")
 
@@ -72,18 +107,31 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 	utils.SuccessResponse(c, http.StatusOK, "User updated successfully", user)
 }
 
-// DeleteUser deletes a user by ID
+// DeleteUser godoc
+// @Summary      Delete a user
+// @Description  Deletes a specific user by ID
+// @Tags         Users
+// @Produce      json
+// @Security     Bearer
+// @Param        id   path      int  true  "User ID"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/users/{id} [delete]
 func (h *Handler) DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 
 	// Verify user exists first
 	var user models.User
-	if err := h.db.First(&user, id).Error; err != nil {
+	if err := h.db.First(&user, id).Error; 
+	err != nil {
 		utils.ErrorResponse(c, http.StatusNotFound, "User not found", err.Error())
 		return
 	}
 
-	if err := h.db.Delete(&user).Error; err != nil {
+	if err := h.db.Delete(&user).Error; 
+	err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to delete user", err.Error())
 		return
 	}

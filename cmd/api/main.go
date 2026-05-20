@@ -8,6 +8,16 @@ import (
 	"github.com/username/go-api-boilerplate/internal/router"
 )
 
+// @title           Go API Boilerplate
+// @version         1.0
+// @description     This is a sample server for a Go REST API boilerplate.
+
+// @host      localhost:8080
+// @BasePath  /
+
+// @securityDefinitions.apikey Bearer
+// @in header
+// @name Authorization
 func main() {
 	// 1. Load Configuration
 	log.Println("Loading configuration...")

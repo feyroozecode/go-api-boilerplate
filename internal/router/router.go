@@ -11,6 +11,10 @@ import (
 	"github.com/username/go-api-boilerplate/internal/modules/users"
 	"github.com/username/go-api-boilerplate/internal/shared/utils"
 	"gorm.io/gorm"
+
+	_ "github.com/username/go-api-boilerplate/docs"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 // SetupRouter initializes the Gin router and registers all routes
@@ -19,6 +23,9 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	router := gin.Default()
 
 	// Global Middlewares can be added here (e.g., CORS, Logger)
+
+	// Swagger documentation route
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// API Version 1 Group
 	v1 := router.Group("/api/v1")
