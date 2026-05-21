@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans" x-data="dashboardApp()" x-cloak>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-blue-600">API Dashboard</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600 font-medium" x-text="user?.name || 'Loading...'"></span>
+                    <button @click="logout" class="text-sm bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-md font-medium transition">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        
+        <!-- Error Alert -->
+        <div x-show="error" class="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+            <span class="block sm:inline" x-text="error"></span>
+            <button @click="error = ''" class="absolute top-0 bottom-0 right-0 px-4 py-3">
+                <svg class="fill-current h-6 w-6 text-red-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><title>Close</title><path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z"/></svg>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Add Todo -->
+            <div class="col-span-1">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Create New Todo</h2>
+                    <form @submit.prevent="createTodo" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Title</label>
+                            <input type="text" x-model="newTodo.title" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea x-model="newTodo.description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+                        </div>
+                        <button type="submit" :disabled="isSubmitting" class="w-full bg-blue-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none disabled:opacity-50">
+                            Add Todo
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Todo List -->
+            <div class="col-span-1 md:col-span-2">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-800">Your Todos</h2>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full" x-text="todos.length + ' tasks'"></span>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div x-show="isLoading" class="flex justify-center py-8">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        </div>
+
+                        <div x-show="!isLoading && todos.length === 0" class="text-center py-8 text-gray-500">
+                            You don't have any todos yet. Create one on the left!
+                        </div>
+
+                        <ul class="space-y-4" x-show="!isLoading && todos.length > 0">
+                            <template x-for="todo in todos" :key="todo.id">
+                                <li class="flex items-start justify-between p-4 border rounded-lg transition-colors" 
+                                    :class="todo.is_completed ? 'bg-gray-50 border-gray-200' : 'bg-white border-blue-100 shadow-sm'">
+                                    
+                                    <div class="flex items-start flex-1 min-w-0 mr-4">
+                                        <!-- Checkbox Toggle -->
+                                        <div class="flex-shrink-0 pt-1 mr-3">
+                                            <input type="checkbox" :checked="todo.is_completed" @change="toggleTodo(todo)" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer">
+                                        </div>
+                                        
+                                        <!-- Content -->
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-base font-medium truncate" 
+                                               :class="todo.is_completed ? 'text-gray-500 line-through' : 'text-gray-900'"
+                                               x-text="todo.title"></p>
+                                            <p class="mt-1 text-sm text-gray-500" x-show="todo.description" x-text="todo.description"></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delete Action -->
+                                    <button @click="deleteTodo(todo.id)" class="text-gray-400 hover:text-red-500 focus:outline-none transition-colors" title="Delete">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('dashboardApp', () => ({
+                user: null,
+                todos: [],
+                isLoading: true,
+                isSubmitting: false,
+                error: '',
+                newTodo: { title: '', description: '' },
+
+                async init() {
+                    // Check authentication first
+                    if (!getToken()) {
+                        window.location.href = 'index.html';
+                        return;
+                    }
+
+                    try {
+                        // Load User Data
+                        const userRes = await api.auth.me();
+                        this.user = userRes.data;
+
+                        // Load Todos
+                        await this.fetchTodos();
+                    } catch (err) {
+                        this.error = 'Failed to load initial data. Please try logging in again.';
+                    } finally {
+                        this.isLoading = false;
+                    }
+                },
+
+                logout() {
+                    removeToken();
+                    window.location.href = 'index.html';
+                },
+
+                async fetchTodos() {
+                    const res = await api.todos.getAll();
+                    this.todos = res.data || [];
+                    // Sort by newest first
+                    this.todos.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                },
+
+                async createTodo() {
+                    this.error = '';
+                    this.isSubmitting = true;
+                    try {
+                        await api.todos.create(this.newTodo.title, this.newTodo.description);
+                        this.newTodo = { title: '', description: '' };
+                        await this.fetchTodos();
+                    } catch (err) {
+                        this.error = 'Failed to create todo: ' + err.message;
+                    } finally {
+                        this.isSubmitting = false;
+                    }
+                },
+
+                async toggleTodo(todo) {
+                    this.error = '';
+                    try {
+                        const newStatus = !todo.is_completed;
+                        await api.todos.update(todo.id, todo.title, todo.description, newStatus);
+                        // Optimistic UI update
+                        todo.is_completed = newStatus;
+                    } catch (err) {
+                        this.error = 'Failed to update todo: ' + err.message;
+                        // Refresh to sync state on error
+                        await this.fetchTodos();
+                    }
+                },
+
+                async deleteTodo(id) {
+                    if (!confirm('Are you sure you want to delete this task?')) return;
+                    
+                    this.error = '';
+                    try {
+                        await api.todos.delete(id);
+                        // Optimistic UI update
+                        this.todos = this.todos.filter(t => t.id !== id);
+                    } catch (err) {
+                        this.error = 'Failed to delete todo: ' + err.message;
+                    }
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

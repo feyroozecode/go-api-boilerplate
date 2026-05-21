@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/username/go-api-boilerplate/internal/config"
@@ -112,6 +114,110 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	utils.SuccessResponse(c, http.StatusOK, "Login successful", AuthResponse{Token: token})
+}
+
+// ForgotPassword godoc
+// @Summary      Request password reset OTP
+// @Description  Sends a 6-digit OTP to the user's email for password reset
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        request body ForgotPasswordRequest true "Email address"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      400  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/auth/forgot-password [post]
+func (h *Handler) ForgotPassword(c *gin.Context) {
+	var req ForgotPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, "Invalid request body", err.Error())
+		return
+	}
+
+	var user models.User
+	if err := h.db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+		utils.ErrorResponse(c, http.StatusNotFound, "User not found", "no account with that email")
+		return
+	}
+
+	otp, err := utils.GenerateOTP(6)
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to generate OTP", err.Error())
+		return
+	}
+
+	expiresAt := time.Now().Add(10 * time.Minute)
+	user.OTPCode = otp
+	user.OTPExpiresAt = &expiresAt
+
+	if err := h.db.Save(&user).Error; err != nil {
+		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to save OTP", err.Error())
+		return
+	}
+
+	slog.Info("Password reset OTP generated", "email", req.Email, "otp", otp)
+
+	utils.SuccessResponse(c, http.StatusOK, "OTP sent to your email", nil)
+}
+
+// ResetPassword godoc
+// @Summary      Reset password with OTP
+// @Description  Verifies the OTP and resets the user's password
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        request body ResetPasswordRequest true "OTP and new password"
+// @Success      200  {object}  utils.APIResponse
+// @Failure      400  {object}  utils.APIResponse
+// @Failure      401  {object}  utils.APIResponse
+// @Failure      404  {object}  utils.APIResponse
+// @Failure      500  {object}  utils.APIResponse
+// @Router       /api/v1/auth/reset-password [post]
+func (h *Handler) ResetPassword(c *gin.Context) {
+	var req ResetPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, "Invalid request body", err.Error())
+		return
+	}
+
+	var user models.User
+	if err := h.db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+		utils.ErrorResponse(c, http.StatusNotFound, "User not found", "no account with that email")
+		return
+	}
+
+	if user.OTPCode == "" || user.OTPExpiresAt == nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, "No OTP requested", "request a password reset first")
+		return
+	}
+
+	if time.Now().After(*user.OTPExpiresAt) {
+		utils.ErrorResponse(c, http.StatusUnauthorized, "OTP expired", "request a new OTP")
+		return
+	}
+
+	if user.OTPCode != req.OTP {
+		utils.ErrorResponse(c, http.StatusUnauthorized, "Invalid OTP", "the code you entered is incorrect")
+		return
+	}
+
+	hashedPassword, err := utils.HashPassword(req.NewPassword)
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to hash password", err.Error())
+		return
+	}
+
+	user.PasswordHash = hashedPassword
+	user.OTPCode = ""
+	user.OTPExpiresAt = nil
+
+	if err := h.db.Save(&user).Error; err != nil {
+		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to reset password", err.Error())
+		return
+	}
+
+	utils.SuccessResponse(c, http.StatusOK, "Password reset successfully", nil)
 }
 
 // Me godoc

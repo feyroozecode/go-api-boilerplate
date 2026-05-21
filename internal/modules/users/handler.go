@@ -25,14 +25,18 @@ func NewHandler(db *gorm.DB) *Handler {
 // @Tags         Users
 // @Produce      json
 // @Security     Bearer
+// @Param        limit    query     int  false  "Limit"  default(10)
+// @Param        offset   query     int  false  "Offset" default(0)
 // @Success      200  {object}  utils.APIResponse
 // @Failure      401  {object}  utils.APIResponse
 // @Failure      500  {object}  utils.APIResponse
 // @Router       /api/v1/users [get]
 func (h *Handler) GetUsers(c *gin.Context) {
+	limit := utils.ParseQueryInt(c, "limit", 10)
+	offset := utils.ParseQueryInt(c, "offset", 0)
+
 	var users []models.User
-	if err := h.db.Find(&users).Error; 
-	err != nil {
+	if err := h.db.Limit(limit).Offset(offset).Find(&users).Error; err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch users", err.Error())
 		return
 	}
@@ -55,8 +59,7 @@ func (h *Handler) GetUser(c *gin.Context) {
 	id := c.Param("id")
 
 	var user models.User
-	if err := h.db.First(&user, id).Error; 
-	err != nil {
+	if err := h.db.First(&user, id).Error; err != nil {
 		utils.ErrorResponse(c, http.StatusNotFound, "User not found", err.Error())
 		return
 	}
@@ -124,14 +127,12 @@ func (h *Handler) DeleteUser(c *gin.Context) {
 
 	// Verify user exists first
 	var user models.User
-	if err := h.db.First(&user, id).Error; 
-	err != nil {
+	if err := h.db.First(&user, id).Error; err != nil {
 		utils.ErrorResponse(c, http.StatusNotFound, "User not found", err.Error())
 		return
 	}
 
-	if err := h.db.Delete(&user).Error; 
-	err != nil {
+	if err := h.db.Delete(&user).Error; err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to delete user", err.Error())
 		return
 	}

@@ -10,6 +10,8 @@ func SetupRoutes(router *gin.RouterGroup, handler *Handler, authMiddleware gin.H
 	{
 		authGroup.POST("/register", handler.Register)
 		authGroup.POST("/login", handler.Login)
+		authGroup.POST("/forgot-password", handler.ForgotPassword)
+		authGroup.POST("/reset-password", handler.ResetPassword)
 
 		// Protected route
 		authGroup.GET("/me", authMiddleware, handler.Me)

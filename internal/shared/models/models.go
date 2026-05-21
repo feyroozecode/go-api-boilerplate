@@ -12,6 +12,8 @@ type User struct {
 	Name         string         `gorm:"size:255;not null" json:"name"`
 	Email        string         `gorm:"size:255;not null;uniqueIndex" json:"email"`
 	PasswordHash string         `gorm:"size:255;not null" json:"-"` // "-" prevents this field from being serialized to JSON
+	OTPCode      string         `gorm:"size:6" json:"-"`
+	OTPExpiresAt *time.Time     `json:"-"`
 	CreatedAt    time.Time      `json:"created_at"`
 	UpdatedAt    time.Time      `json:"updated_at"`
 	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"` // Soft delete

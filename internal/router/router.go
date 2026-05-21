@@ -10,11 +10,13 @@ import (
 	"github.com/username/go-api-boilerplate/internal/modules/todos"
 	"github.com/username/go-api-boilerplate/internal/modules/users"
 	"github.com/username/go-api-boilerplate/internal/shared/utils"
+	"golang.org/x/time/rate"
 	"gorm.io/gorm"
 
-	_ "github.com/username/go-api-boilerplate/docs"
+	"github.com/gin-contrib/cors"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
+	_ "github.com/username/go-api-boilerplate/docs"
 )
 
 // SetupRouter initializes the Gin router and registers all routes
@@ -22,7 +24,15 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	// Create a default gin router
 	router := gin.Default()
 
-	// Global Middlewares can be added here (e.g., CORS, Logger)
+	// Global Middlewares
+	corsConfig := cors.DefaultConfig()
+	corsConfig.AllowAllOrigins = true
+	corsConfig.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
+	router.Use(cors.New(corsConfig))
+
+	// Rate Limiting (e.g., 5 requests per second, burst of 10)
+	limiter := middleware.NewIPRateLimiter(rate.Limit(5), 10)
+	router.Use(middleware.RateLimitMiddleware(limiter))
 
 	// Swagger documentation route
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
@@ -48,6 +58,9 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		users.SetupRoutes(v1, usersHandler, authMiddleware)
 		todos.SetupRoutes(v1, todosHandler, authMiddleware)
 	}
+
+	// Serve frontend static files (registered last so API routes take precedence)
+	router.StaticFS("/", http.Dir("./frontend"))
 
 	return router
 }

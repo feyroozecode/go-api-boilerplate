@@ -107,11 +107,22 @@ This boilerplate includes automatically generated API documentation using Swagge
    swag init -g cmd/api/main.go
    ```
 
+## Frontend (Simple UI)
+
+This project includes a minimalist, build-free frontend written in pure HTML, CSS (via Tailwind CDN), and JavaScript (via Alpine.js). It demonstrates how to interact with the JSON API and handle JWT tokens.
+
+To use the frontend:
+1. Ensure the Go API is running (`go run cmd/api/main.go`).
+2. Open the `frontend/index.html` file directly in your browser, or serve it using a simple static server (e.g., `python -m http.server 8000` inside the `frontend` folder).
+3. Register a new user, log in, and manage your todos!
+
 ## API Endpoints
 
 ### Authentication
 * `POST /api/v1/auth/register` - Register a new user
 * `POST /api/v1/auth/login` - Login and receive JWT
+* `POST /api/v1/auth/forgot-password` - Request a password reset OTP
+* `POST /api/v1/auth/reset-password` - Reset password with OTP
 * `GET /api/v1/auth/me` - Get current authenticated user (Protected)
 
 ### Users (Protected)
@@ -159,6 +170,21 @@ curl -X POST http://localhost:8080/api/v1/todos \
 ```bash
 curl -X GET http://localhost:8080/api/v1/todos \
 -H "Authorization: Bearer <YOUR_TOKEN>"
+```
+
+### 5. Request a Password Reset OTP
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/forgot-password \
+-H "Content-Type: application/json" \
+-d '{"email": "john@example.com"}'
+```
+*Check the server logs for the OTP code.*
+
+### 6. Reset Password with OTP
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/reset-password \
+-H "Content-Type: application/json" \
+-d '{"email": "john@example.com", "otp": "123456", "new_password": "newpassword123"}'
 ```
 
 ## Learning Roadmap

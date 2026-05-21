@@ -2,47 +2,36 @@ package config
 
 import (
 	"log"
-	"os"
+	"log/slog"
 
+	"github.com/caarlos0/env/v10"
 	"github.com/joho/godotenv"
 )
 
 // Config holds all the environment variables needed for the application
 type Config struct {
-	Port       string
-	DBHost     string
-	DBUser     string
-	DBPassword string
-	DBName     string
-	DBPort     string
-	JWTSecret  string
+	Port       string `env:"PORT" envDefault:"8080"`
+	DBHost     string `env:"DB_HOST,required"`
+	DBUser     string `env:"DB_USER,required"`
+	DBPassword string `env:"DB_PASSWORD,required"`
+	DBName     string `env:"DB_NAME,required"`
+	DBPort     string `env:"DB_PORT" envDefault:"5432"`
+	JWTSecret  string `env:"JWT_SECRET,required"`
 }
 
-// LoadConfig reads the .env file and populates the Config struct
+// LoadConfig reads the .env file and populates the Config struct, enforcing requirements
 func LoadConfig() *Config {
 	// Attempt to load .env file, ignore if not found (e.g., in production)
 	err := godotenv.Load()
 	if err != nil {
-		log.Println("No .env file found or error loading it, using system environment variables")
+		slog.Warn("No .env file found, using system environment variables")
 	}
 
-	config := &Config{
-		Port:       getEnv("PORT", "8080"),
-		DBHost:     getEnv("DB_HOST", "localhost"),
-		DBUser:     getEnv("DB_USER", "postgres"),
-		DBPassword: getEnv("DB_PASSWORD", "postgres"),
-		DBName:     getEnv("DB_NAME", "boilerplate_db"),
-		DBPort:     getEnv("DB_PORT", "5432"),
-		JWTSecret:  getEnv("JWT_SECRET", "default_secret_key"),
+	var config Config
+	if err := env.Parse(&config); err != nil {
+		slog.Error("Failed to parse environment variables", "error", err)
+		log.Fatalf("Critical configuration error: %v", err)
 	}
 
-	return config
-}
-
-// getEnv retrieves an environment variable or returns a fallback value
-func getEnv(key, fallback string) string {
-	if value, exists := os.LookupEnv(key); exists {
-		return value
-	}
-	return fallback
+	return &config
 }

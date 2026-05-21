@@ -62,16 +62,19 @@ func (h *Handler) CreateTodo(c *gin.Context) {
 // @Tags         Todos
 // @Produce      json
 // @Security     Bearer
+// @Param        limit    query     int  false  "Limit"  default(10)
+// @Param        offset   query     int  false  "Offset" default(0)
 // @Success      200  {object}  utils.APIResponse
 // @Failure      401  {object}  utils.APIResponse
 // @Failure      500  {object}  utils.APIResponse
 // @Router       /api/v1/todos [get]
 func (h *Handler) GetTodos(c *gin.Context) {
 	userID, _ := c.Get("user_id")
+	limit := utils.ParseQueryInt(c, "limit", 10)
+	offset := utils.ParseQueryInt(c, "offset", 0)
 
 	var todos []models.Todo
-	if err := h.db.Where("user_id = ?", userID).Find(&todos).Error; 
-	err != nil {
+	if err := h.db.Where("user_id = ?", userID).Limit(limit).Offset(offset).Find(&todos).Error; err != nil {
 		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch todos", err.Error())
 		return
 	}
